@@ -9,7 +9,7 @@ export default function Logo({ onDark = false, compact = false, alwaysWordmark =
         width={compact ? 140 : 180}
         height={compact ? 48 : 62}
         className={`block h-auto w-auto object-contain ${
-          compact ? "max-h-10 max-w-[9rem] sm:max-h-11 sm:max-w-[10rem]" : "max-h-12 max-w-[11.5rem] sm:max-h-14 sm:max-w-[13.5rem]"
+          compact ? "max-h-10 max-w-[9rem] sm:max-h-11 sm:max-w-[10rem]" : "max-h-9 max-w-[7.5rem] sm:max-h-14 sm:max-w-[13.5rem]"
         }`}
         decoding="async"
       />

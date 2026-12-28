@@ -112,7 +112,7 @@ export default function Header() {
 
       <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-sm">
         <div className="mx-auto w-full max-w-[1720px] px-2 py-2.5 sm:px-4">
-          <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-2.5 sm:flex-nowrap sm:gap-4">
             <button
               type="button"
               onClick={() => store.toggleUi("mobile")}
@@ -122,7 +122,7 @@ export default function Header() {
               <i className="fa-solid fa-bars text-xl" />
             </button>
             <Logo />
-            <div ref={searchRef} className="relative mx-1 min-w-16 max-w-2xl flex-1 sm:mx-2">
+            <div ref={searchRef} className="relative order-last w-full sm:order-none sm:mx-2 sm:w-auto sm:min-w-16 sm:max-w-2xl sm:flex-1">
               <div className="relative flex items-center">
                 <input
                   value={query}
@@ -177,8 +177,8 @@ export default function Header() {
                 </div>
               ) : null}
             </div>
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-3">
-              <Link href="/pc-builder" className="liquid-glass-red flex items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold text-white shadow-md sm:px-4">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-3">
+              <Link href="/pc-builder" aria-label="PC Builder" className="liquid-glass-red hidden items-center min-[400px]:flex gap-1.5 rounded-xl px-2 py-2 text-xs font-bold text-white shadow-md sm:px-4">
                 <i className="fa-solid fa-microchip animate-pulse text-yellow-300" />
                 <span className="hidden sm:inline">PC BUILDER</span>
               </Link>
@@ -187,6 +187,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => store.toggleUi("cart")}
+                aria-label="Shopping cart"
                 className="relative flex items-center gap-2 rounded-xl border border-line bg-chip px-2 py-1.5 text-ink transition hover:bg-red-50 hover:text-brand sm:px-2.5"
               >
                 <span className="relative">

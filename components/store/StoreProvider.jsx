@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  coupons,
   defaultFilters,
 } from "@/lib/catalog";
 import { discountFor, formatBDT } from "@/lib/format";
 import { currentCustomer, logoutCustomer } from "@/service/auth";
+import { findCoupon } from "@/service/coupons";
 
 const CART_KEY = "tech24-cart";
 const serverCart = [];
@@ -60,6 +60,9 @@ const guestUser = {
 };
 
 const StoreContext = createContext(null);
+
+const emptyCart = { cartItems: [], cartCount: 0, cartSubtotal: 0, cartDiscount: 0 };
+const subscribeNever = () => () => {};
 
 const closedUi = {
   cart: false,
@@ -274,10 +277,12 @@ export function StoreProvider({ categories: initialCategories = [], products: in
 
   const forgetCart = useCallback(() => {
     writeStoredCart([]);
+    setActiveCoupon(null);
   }, []);
 
   const clearCart = useCallback(() => {
     writeStoredCart([]);
+    setActiveCoupon(null);
     showToast("Cart cleared", "info");
   }, [showToast]);
 
@@ -374,18 +379,24 @@ export function StoreProvider({ categories: initialCategories = [], products: in
   }, [closeUi, comparePath, router]);
 
   const applyCoupon = useCallback(
-    (code) => {
-      const coupon = coupons[code];
-      if (!coupon) {
-        showToast("Invalid coupon code. Try TECH24", "error");
+    async (code) => {
+      if (!code) {
+        showToast("Enter a coupon code", "warning");
+        return false;
+      }
+      let coupon;
+      try {
+        coupon = await findCoupon(code);
+      } catch (error) {
+        showToast(error.errors?.coupon_code?.[0] || "The coupon could not be checked. Try again.", "error");
         return false;
       }
       if (cartSubtotal < coupon.minTotal) {
         showToast(`Minimum order of ৳ ${formatBDT(coupon.minTotal)} not met`, "warning");
         return false;
       }
-      setActiveCoupon({ ...coupon, code });
-      showToast(`Coupon ${code} applied`, "success");
+      setActiveCoupon(coupon);
+      showToast(`Coupon ${coupon.code} applied`, "success");
       return true;
     },
     [cartSubtotal, showToast],
@@ -583,5 +594,8 @@ export function StoreProvider({ categories: initialCategories = [], products: in
 export function useStore() {
   const context = useContext(StoreContext);
   if (!context) throw new Error("useStore must be used inside StoreProvider");
-  return context;
+  // The provider can read the saved cart before a later part of the page has hydrated.
+  // Until this component hydrates, show the empty cart the server rendered.
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
+  return hydrated ? context : { ...context, ...emptyCart };
 }

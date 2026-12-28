@@ -293,6 +293,9 @@ export default function ProductDetail({ productSlug, product: loadedProduct = nu
                 </span>
               </div>
             </div>
+            {product.shortDescription ? (
+              <p className="text-sm leading-relaxed break-words text-ink">{product.shortDescription}</p>
+            ) : null}
             <ul className="list-disc space-y-1 pl-4 text-xs text-ink-muted">
               {Object.entries(product.specs).slice(0, 4).map(([key, value]) => (
                 <li key={key}><strong className="text-ink">{key}:</strong> {value}</li>

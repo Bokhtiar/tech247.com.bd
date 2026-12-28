@@ -104,6 +104,9 @@ export default function OrderDetailView({ orderNumber }) {
           <p>{order.shipping_address_line}</p>
           <div className="space-y-1 border-t border-line pt-3">
             <div className="flex justify-between"><span>Subtotal</span> <Price value={order.subtotal} /></div>
+            {Number(order.discount_amount) > 0 ? (
+              <div className="flex justify-between text-emerald-600"><span>Discount</span> <span>- <Price value={order.discount_amount} /></span></div>
+            ) : null}
             <div className="flex justify-between"><span>Shipping</span> <Price value={order.shipping_fee} /></div>
             <div className="flex justify-between font-bold"><span>Total</span> <Price value={order.grand_total} /></div>
           </div>
